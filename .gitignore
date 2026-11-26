@@ -1,0 +1,34 @@
+# ---------- 后端 ----------
+backend/target/
+backend/.idea/
+backend/*.iml
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---------- 前端 ----------
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/npm-debug.log*
+
+# ---------- 运行时数据 ----------
+uploads/
+*.log
+logs/
+
+# ---------- IDE ----------
+.idea/
+.vscode/
+*.iml
+
+# ---------- 系统 ----------
+Thumbs.db
+.DS_Store
+
+# ---------- 报告与截图（不纳入代码仓库） ----------
+backup/
+report-assets/
+*.zip
+*.docx
+*.pdf

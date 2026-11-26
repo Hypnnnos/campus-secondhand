@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.secondhand.mapper.BlacklistMapper">
+
+    <select id="selectListWithUser" resultType="com.campus.secondhand.entity.Blacklist">
+        SELECT bl.*, u.username, m.shop_name
+        FROM blacklist bl
+        JOIN `user` u ON bl.user_id = u.id
+        LEFT JOIN `user` m ON bl.merchant_id = m.id
+        <where>
+            <if test="merchantId != null">bl.merchant_id = #{merchantId}</if>
+        </where>
+        ORDER BY bl.create_time DESC
+    </select>
+</mapper>

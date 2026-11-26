@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.secondhand.mapper.ProductMapper">
+
+    <sql id="baseColumns">
+        p.id, p.merchant_id, p.category_id, p.name, p.description, p.original_price, p.price,
+        p.size, p.condition_level, p.negotiable, p.stock, p.sales, p.good_rate, p.status,
+        p.reject_reason, p.cover_image, p.create_time, p.update_time, p.deleted
+    </sql>
+
+    <select id="selectProductPage" resultType="com.campus.secondhand.entity.Product">
+        SELECT <include refid="baseColumns"/>,
+               u.shop_name AS shop_name,
+               u.merchant_level AS merchant_level,
+               c.name AS category_name
+        FROM product p
+        LEFT JOIN `user` u ON p.merchant_id = u.id
+        LEFT JOIN category c ON p.category_id = c.id
+        <where>
+            p.deleted = 0
+            <choose>
+                <when test="q.status != null and q.status == -1"></when>
+                <when test="q.status != null">AND p.status = #{q.status}</when>
+                <otherwise>AND p.status = 1</otherwise>
+            </choose>
+            <if test="q.merchantId != null">AND p.merchant_id = #{q.merchantId}</if>
+            <if test="q.categoryId != null">AND p.category_id = #{q.categoryId}</if>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (p.name LIKE CONCAT('%', #{q.keyword}, '%')
+                     OR p.description LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.minPrice != null">AND p.price &gt;= #{q.minPrice}</if>
+            <if test="q.maxPrice != null">AND p.price &lt;= #{q.maxPrice}</if>
+        </where>
+        <choose>
+            <when test="q.sortBy == 'priceAsc'">ORDER BY p.price ASC</when>
+            <when test="q.sortBy == 'priceDesc'">ORDER BY p.price DESC</when>
+            <when test="q.sortBy == 'salesDesc'">ORDER BY p.sales DESC</when>
+            <when test="q.sortBy == 'rateDesc'">ORDER BY p.good_rate DESC</when>
+            <otherwise>ORDER BY p.create_time DESC</otherwise>
+        </choose>
+    </select>
+
+    <select id="selectProductDetail" resultType="com.campus.secondhand.entity.Product">
+        SELECT <include refid="baseColumns"/>,
+               u.shop_name AS shop_name,
+               u.merchant_level AS merchant_level,
+               c.name AS category_name
+        FROM product p
+        LEFT JOIN `user` u ON p.merchant_id = u.id
+        LEFT JOIN category c ON p.category_id = c.id
+        WHERE p.id = #{id} AND p.deleted = 0
+    </select>
+</mapper>

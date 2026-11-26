@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.secondhand.mapper.OrdersMapper">
+
+    <select id="selectOrderPage" resultType="com.campus.secondhand.entity.Orders">
+        SELECT o.*,
+               b.username AS buyer_name,
+               COALESCE(m.shop_name, m.username) AS merchant_name
+        FROM orders o
+        LEFT JOIN `user` b ON o.buyer_id = b.id
+        LEFT JOIN `user` m ON o.merchant_id = m.id
+        <where>
+            <if test="q.status != null">AND o.status = #{q.status}</if>
+            <if test="q.buyerId != null">AND o.buyer_id = #{q.buyerId}</if>
+            <if test="q.merchantId != null">AND o.merchant_id = #{q.merchantId}</if>
+            <if test="q.orderNo != null and q.orderNo != ''">
+                AND o.order_no LIKE CONCAT('%', #{q.orderNo}, '%')
+            </if>
+        </where>
+        ORDER BY o.create_time DESC
+    </select>
+
+    <select id="selectOrderDetail" resultType="com.campus.secondhand.entity.Orders">
+        SELECT o.*,
+               b.username AS buyer_name,
+               COALESCE(m.shop_name, m.username) AS merchant_name
+        FROM orders o
+        LEFT JOIN `user` b ON o.buyer_id = b.id
+        LEFT JOIN `user` m ON o.merchant_id = m.id
+        WHERE o.id = #{id}
+    </select>
+</mapper>

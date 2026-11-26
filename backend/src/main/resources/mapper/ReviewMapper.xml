@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.secondhand.mapper.ReviewMapper">
+
+    <sql id="reviewColumns">
+        r.id, r.order_id, r.product_id, r.from_user_id, r.to_user_id, r.type,
+        r.rating, r.content, r.create_time,
+        f.username AS from_username,
+        t.username AS to_username,
+        p.name AS product_name
+    </sql>
+
+    <select id="selectByProduct" resultType="com.campus.secondhand.entity.Review">
+        SELECT <include refid="reviewColumns"/>
+        FROM review r
+        LEFT JOIN `user` f ON r.from_user_id = f.id
+        LEFT JOIN `user` t ON r.to_user_id = t.id
+        LEFT JOIN product p ON r.product_id = p.id
+        WHERE r.product_id = #{productId} AND r.type = 'PRODUCT'
+        ORDER BY r.create_time DESC
+    </select>
+
+    <select id="selectByToUser" resultType="com.campus.secondhand.entity.Review">
+        SELECT <include refid="reviewColumns"/>
+        FROM review r
+        LEFT JOIN `user` f ON r.from_user_id = f.id
+        LEFT JOIN `user` t ON r.to_user_id = t.id
+        LEFT JOIN product p ON r.product_id = p.id
+        WHERE r.to_user_id = #{toUserId}
+        <if test="type != null and type != ''">AND r.type = #{type}</if>
+        ORDER BY r.create_time DESC
+    </select>
+</mapper>
