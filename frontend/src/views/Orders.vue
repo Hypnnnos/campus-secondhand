@@ -1,3 +1,8 @@
+<!--
+  【文件职责】我的订单
+  【路由】/orders
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div v-loading="loading">
     <div class="section-title">
@@ -79,6 +84,7 @@ const page = ref(1)
 const size = 6
 const loading = ref(false)
 
+// 按当前 Tab（全部/待收货/已完成/退货中）加载订单列表
 async function load(current = page.value) {
   page.value = current
   loading.value = true
@@ -99,11 +105,13 @@ function onTab() {
   load(1)
 }
 
+// 只有状态20且没超过 returnDeadline 才显示“申请退货”
 function canReturn(order) {
   if (order.status !== 20 || !order.returnDeadline) return false
   return new Date(order.returnDeadline.replace(/-/g, '/')) > new Date()
 }
 
+// 确认收货：二次确认→调接口→刷新列表
 async function confirm(order) {
   await ElMessageBox.confirm('确认已经收到商品？确认后货款将结算给商家。', '确认收货', { type: 'warning' })
   await confirmOrder(order.id)
@@ -111,6 +119,7 @@ async function confirm(order) {
   load()
 }
 
+// 申请退货：弹框输入原因→调接口
 async function askReturn(order) {
   const { value } = await ElMessageBox.prompt('请输入退货原因', '申请退货', {
     inputPattern: /\S+/,

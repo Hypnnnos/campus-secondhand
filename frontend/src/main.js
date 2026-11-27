@@ -1,3 +1,7 @@
+/**
+ * 【文件职责】前端入口：注册 Element Plus、Pinia、Vue Router，挂载 App
+ * 【学习提示】重点看导出的函数、请求参数和错误处理。
+ */
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'

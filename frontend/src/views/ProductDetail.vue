@@ -1,3 +1,8 @@
+<!--
+  【文件职责】商品详情
+  【路由】/products/:id
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div v-loading="loading" class="detail-page">
     <template v-if="product.id">
@@ -129,6 +134,7 @@ const avgRating = computed(() => {
   return reviews.value.reduce((sum, r) => sum + r.rating, 0) / reviews.value.length
 })
 
+// 加载商品详情、评价、店铺好评率
 async function load() {
   loading.value = true
   try {
@@ -150,6 +156,7 @@ function requireLogin() {
   return true
 }
 
+// 加购物车：未登录先跳登录；成功后刷新顶部购物车角标
 async function addToCart() {
   if (!requireLogin()) return
   await addCart({ productId: product.value.id, quantity: quantity.value })
@@ -157,6 +164,7 @@ async function addToCart() {
   cartStore.refresh()
 }
 
+// 立即购买：带 productId 和数量跳到结算页
 function buyNow() {
   if (!requireLogin()) return
   router.push({ path: '/checkout', query: { productId: product.value.id, quantity: quantity.value } })

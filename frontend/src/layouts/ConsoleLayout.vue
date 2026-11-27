@@ -1,3 +1,8 @@
+<!--
+  【文件职责】控制台布局：商家/管理后台侧边栏
+  【路由】全局
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <el-container class="console">
     <el-aside width="228px" class="aside">

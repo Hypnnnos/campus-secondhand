@@ -1,3 +1,8 @@
+<!--
+  【文件职责】首页
+  【路由】/
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div>
     <el-carousel v-if="banners.length" height="330px" class="banner" :interval="5000" arrow="hover">

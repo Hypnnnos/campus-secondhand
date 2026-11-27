@@ -11,6 +11,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * 【文件职责】购物车接口：加购、改数量、删除、清空、数量角标
+ * 【所在层】接口层（Controller）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @RestController
 @RequestMapping("/cart")
 @RequiredArgsConstructor

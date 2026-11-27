@@ -1,3 +1,8 @@
+<!--
+  【文件职责】管理员基础配置
+  【路由】/admin/settings
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div class="card settings-card">
     <el-tabs v-model="tab">

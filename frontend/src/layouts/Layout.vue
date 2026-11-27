@@ -1,3 +1,8 @@
+<!--
+  【文件职责】商城布局：顶部导航、搜索、用户菜单、页脚
+  【路由】全局
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div class="layout">
     <header class="topbar">

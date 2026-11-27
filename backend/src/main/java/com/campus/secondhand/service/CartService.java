@@ -21,6 +21,11 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * 【文件职责】购物车业务：加购、改数量、删除、清空、列表
+ * 【所在层】业务层（Service）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @Service
 @RequiredArgsConstructor
 public class CartService {

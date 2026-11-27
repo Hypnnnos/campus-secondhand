@@ -10,6 +10,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * 【文件职责】分类接口：公开查询商品分类
+ * 【所在层】接口层（Controller）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @RestController
 @RequestMapping("/categories")
 @RequiredArgsConstructor

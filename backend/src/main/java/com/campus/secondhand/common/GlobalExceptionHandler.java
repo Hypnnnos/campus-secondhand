@@ -6,6 +6,11 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/**
+ * 【文件职责】全局异常处理：业务异常、参数校验、未知异常统一返回
+ * 【所在层】公共组件（Common）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {

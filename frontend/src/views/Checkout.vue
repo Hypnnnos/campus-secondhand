@@ -1,3 +1,8 @@
+<!--
+  【文件职责】确认订单/结算
+  【路由】/checkout
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div v-loading="loading">
     <div class="section-title">
@@ -80,13 +85,17 @@ const tradeTime = ref('')
 const loading = ref(false)
 const submitting = ref(false)
 
+// 商品总额：单价 × 数量 累加
 const total = computed(() => items.value.reduce((sum, item) => sum + item.price * item.quantity, 0))
 const walletPoints = computed(() => userStore.user?.points || 0)
+// 最多可用积分：不能超过订单金额×100，也不能超过用户积分，且按100取整
 const maxPoints = computed(() => {
   const byAmount = Math.floor(total.value * 100)
   return Math.floor(Math.min(byAmount, walletPoints.value) / 100) * 100
 })
+// 积分抵扣金额：100积分=1元
 const pointsDeduct = computed(() => usePoints.value / 100)
+// 实付金额 = 商品总额 - 积分抵扣，最低0
 const payAmount = computed(() => Math.max(total.value - pointsDeduct.value, 0))
 
 function defaultTime() {
@@ -96,6 +105,7 @@ function defaultTime() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} 12:00:00`
 }
 
+// 准备结算商品：路由带 productId 是直接购买，带 ids 是购物车结算
 async function load() {
   loading.value = true
   try {
@@ -134,6 +144,7 @@ async function load() {
   }
 }
 
+// 提交订单：拼参数→调用下单接口→刷新购物车角标→跳到订单页
 async function submit() {
   if (!tradePlace.value.trim()) {
     ElMessage.warning('请填写交易地点')
@@ -142,6 +153,7 @@ async function submit() {
   submitting.value = true
   try {
     const payload = {
+      // 交易地点、时间、积分是后端需要的三个关键参数
       tradePlace: tradePlace.value,
       tradeTime: tradeTime.value || undefined,
       usePoints: usePoints.value

@@ -1,3 +1,8 @@
+<!--
+  【文件职责】商品卡片组件
+  【路由】多个页面复用
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <router-link :to="`/products/${product.id}`" class="pcard">
     <div class="img-wrap">

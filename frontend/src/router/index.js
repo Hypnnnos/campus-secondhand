@@ -1,6 +1,11 @@
+/**
+ * 【文件职责】路由表与权限守卫：页面路径、角色入口、登录校验
+ * 【学习提示】重点看导出的函数、请求参数和错误处理。
+ */
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '../stores/user'
 
+// 路由表：/ 是商城布局，/merchant 和 /admin 是控制台布局
 const routes = [
   {
     path: '/',
@@ -22,6 +27,7 @@ const routes = [
   {
     path: '/merchant',
     component: () => import('../layouts/ConsoleLayout.vue'),
+    // meta.auth 要求登录，meta.role 要求商家角色
     meta: { auth: true, role: 'MERCHANT' },
     children: [
       { path: '', redirect: '/merchant/products' },
@@ -34,6 +40,7 @@ const routes = [
   {
     path: '/admin',
     component: () => import('../layouts/ConsoleLayout.vue'),
+    // 管理员后台，普通用户进不来
     meta: { auth: true, role: 'ADMIN' },
     children: [
       { path: '', redirect: '/admin/dashboard' },
@@ -55,6 +62,7 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 })
 })
 
+// 全局前置守卫：没登录跳登录页；角色不对回首页
 router.beforeEach((to) => {
   const store = useUserStore()
   if (to.meta.auth && !store.isLogin) {

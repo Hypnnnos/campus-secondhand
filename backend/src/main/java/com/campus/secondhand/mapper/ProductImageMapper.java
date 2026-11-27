@@ -5,6 +5,11 @@ import com.campus.secondhand.entity.ProductImage;
 import org.apache.ibatis.annotations.Mapper;
 
 
+/**
+ * 【文件职责】对应数据库表 product_image，继承 BaseMapper
+ * 【所在层】数据访问层（Mapper/DAO）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @Mapper
 public interface ProductImageMapper extends BaseMapper<ProductImage> {
 }

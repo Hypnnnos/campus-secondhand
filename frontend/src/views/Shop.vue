@@ -1,3 +1,8 @@
+<!--
+  【文件职责】店铺主页
+  【路由】/shops/:id
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div v-loading="loading">
     <div v-if="merchant.id" class="shop-hero card">

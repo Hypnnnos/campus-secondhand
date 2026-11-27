@@ -8,6 +8,11 @@ import org.springframework.context.annotation.Configuration;
 
 import java.time.format.DateTimeFormatter;
 
+/**
+ * 【文件职责】Jackson 配置：统一日期时间格式 yyyy-MM-dd HH:mm:ss
+ * 【所在层】配置层（Config）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @Configuration
 public class JacksonConfig {
 

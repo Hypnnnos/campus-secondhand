@@ -9,6 +9,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 【文件职责】JWT 工具：签发 token、验签、解析 userId/role
+ * 【所在层】安全组件（Security）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @Component
 public class JwtUtil {
 

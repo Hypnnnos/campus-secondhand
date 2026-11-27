@@ -26,6 +26,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 【文件职责】后台管理接口：看板、用户/商家/商品审核、充值、等级、轮播、日志
+ * 【所在层】接口层（Controller）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @RestController
 @RequestMapping("/admin")
 @RequiredArgsConstructor

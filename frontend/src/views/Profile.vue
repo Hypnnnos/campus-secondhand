@@ -1,3 +1,8 @@
+<!--
+  【文件职责】个人中心
+  【路由】/profile
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div class="profile-grid">
     <div class="card block">

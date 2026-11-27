@@ -16,6 +16,11 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * 【文件职责】当前用户接口：个人资料、修改密码、钱包、积分流水
+ * 【所在层】接口层（Controller）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @RestController
 @RequestMapping("/user")
 @RequiredArgsConstructor

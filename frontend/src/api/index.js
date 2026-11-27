@@ -1,7 +1,12 @@
+/**
+ * 【文件职责】接口清单：把后端所有 REST 接口封装成函数
+ * 【学习提示】重点看导出的函数、请求参数和错误处理。
+ */
 import request from './request'
 
 // ---------- 认证 ----------
 export const getCaptcha = () => request.get('/auth/captcha')
+// 登录：成功后返回 { token, user }
 export const loginApi = (data) => request.post('/auth/login', data)
 export const registerApi = (data) => request.post('/auth/register', data)
 export const registerMerchantApi = (data) => request.post('/auth/register/merchant', data)
@@ -15,6 +20,7 @@ export const getWalletLogs = (params) => request.get('/user/wallet/logs', { para
 export const getPointsLogs = (params) => request.get('/user/points/logs', { params })
 
 // ---------- 商品 / 公共 ----------
+// 商品搜索：keyword、categoryId、minPrice、maxPrice、sortBy、page、size
 export const getProducts = (params) => request.get('/products', { params })
 export const getProduct = (id) => request.get(`/products/${id}`)
 export const getProductReviews = (id) => request.get(`/products/${id}/reviews`)
@@ -39,12 +45,16 @@ export const clearCart = () => request.delete('/cart')
 export const getCartCount = () => request.get('/cart/count')
 
 // ---------- 订单 ----------
+// 下单：productId+quantity 直接购买，或 cartItemIds 购物车结算
 export const createOrder = (data) => request.post('/orders', data)
 export const getOrders = (params) => request.get('/orders', { params })
 export const getOrder = (id) => request.get(`/orders/${id}`)
+// 确认收货：状态10→20，触发商家结算
 export const confirmOrder = (id) => request.put(`/orders/${id}/confirm`)
+// 申请退货：只能在自己订单、状态20、24小时内
 export const requestReturn = (id, reason) => request.put(`/orders/${id}/return`, { reason })
 export const getMerchantOrders = (params) => request.get('/merchant/orders', { params })
+// 商家审核退货：pass=true 同意，false 拒绝
 export const auditReturn = (id, data) => request.put(`/merchant/orders/${id}/return/audit`, data)
 export const getAdminOrders = (params) => request.get('/admin/orders', { params })
 
@@ -87,6 +97,7 @@ export const addMerchantBlacklist = (data) => request.post('/merchant/blacklist'
 export const deleteMerchantBlacklist = (id) => request.delete(`/merchant/blacklist/${id}`)
 
 // ---------- 文件 ----------
+// 图片上传：用 FormData 传 multipart，返回 { url }
 export const uploadFile = (file) => {
   const form = new FormData()
   form.append('file', file)

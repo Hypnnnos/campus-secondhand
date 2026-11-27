@@ -9,6 +9,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
+/**
+ * 【文件职责】文件接口：图片上传，返回可访问 URL
+ * 【所在层】接口层（Controller）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @RestController
 @RequestMapping("/files")
 @RequiredArgsConstructor

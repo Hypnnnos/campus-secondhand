@@ -1,3 +1,8 @@
+<!--
+  【文件职责】登录/注册
+  【路由】/login
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div class="login-page">
     <section class="hero">
@@ -132,6 +137,7 @@ const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 
+// 登录/注册两个 Tab，默认登录
 const mode = ref('login')
 const registerType = ref('USER')
 const loading = ref(false)
@@ -176,6 +182,7 @@ const registerRules = {
   shopName: [{ required: true, message: '请输入店铺名称', trigger: 'blur' }]
 }
 
+// 刷新验证码：后端返回 { key, image(base64) }，key 要随注册一起提交
 async function refreshCaptcha() {
   const data = await getCaptcha()
   captcha.value = data
@@ -186,18 +193,21 @@ function onTypeChange() {
   registerRef.value?.clearValidate(['shopName', 'businessLicense', 'idCard'])
 }
 
+// 营业执照上传：调 /files/upload，返回 URL 存进表单
 async function uploadLicense(options) {
   const data = await uploadFile(options.file)
   registerForm.businessLicense = data.url
   options.onSuccess(data)
 }
 
+// 身份证上传：同上
 async function uploadIdCard(options) {
   const data = await uploadFile(options.file)
   registerForm.idCard = data.url
   options.onSuccess(data)
 }
 
+// 登录：校验表单→调 userStore.login→按角色跳转（管理员/商家/普通用户）
 async function doLogin() {
   await loginRef.value.validate()
   loading.value = true
@@ -219,6 +229,7 @@ async function doLogin() {
   }
 }
 
+// 注册：普通用户和商家共用这个表单，商家多传营业执照/身份证
 async function doRegister() {
   await registerRef.value.validate()
   if (registerType.value === 'MERCHANT' && !registerForm.businessLicense) {

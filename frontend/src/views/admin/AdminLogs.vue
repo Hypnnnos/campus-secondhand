@@ -1,3 +1,8 @@
+<!--
+  【文件职责】管理员操作日志
+  【路由】/admin/logs
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div class="card table-card">
     <el-table :data="rows" v-loading="loading">

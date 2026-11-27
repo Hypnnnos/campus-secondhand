@@ -26,6 +26,10 @@ public class OrderTask {
     private final OrdersMapper ordersMapper;
     private final OrderService orderService;
 
+    /**
+     * 每60秒跑一次（首次启动延迟30秒）。
+     * 找到“状态10 + 已到自动确认时间”的订单，逐笔结算。
+     */
     @Scheduled(fixedDelay = 60_000, initialDelay = 30_000)
     public void autoConfirm() {
         int count = scanNow();
@@ -35,7 +39,8 @@ public class OrderTask {
     }
 
     /**
-     * 立即扫描一次，供管理员在演示时手动触发。
+     * 立即扫描一次，管理员演示时可以手动触发。
+     * 单笔失败只记日志，不影响其他订单。
      */
     public int scanNow() {
         List<Orders> orders = ordersMapper.selectList(new LambdaQueryWrapper<Orders>()

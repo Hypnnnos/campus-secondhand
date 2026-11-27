@@ -34,6 +34,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 【文件职责】后台业务：看板、审核、等级、分类、轮播、黑名单、日志
+ * 【所在层】业务层（Service）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @Service
 @RequiredArgsConstructor
 public class AdminService {

@@ -19,6 +19,11 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.LocalDateTime;
 
+/**
+ * 【文件职责】AOP 切面：在 @OpLog 方法执行后写入 operation_log
+ * 【所在层】切面（AOP）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @Slf4j
 @Aspect
 @Component
@@ -27,6 +32,10 @@ public class OpLogAspect {
 
     private final OperationLogMapper operationLogMapper;
 
+    /**
+     * 环绕通知：包住所有标了 @OpLog 的方法。
+     * 先执行原方法，再在 finally 里写日志；日志失败只打警告，不影响业务。
+     */
     @Around("@annotation(opLog)")
     public Object around(ProceedingJoinPoint joinPoint, OpLog opLog) throws Throwable {
         long start = System.currentTimeMillis();
@@ -41,6 +50,7 @@ public class OpLogAspect {
         }
     }
 
+    /** 组装操作日志：操作人、模块、方法、参数、IP、耗时。 */
     private void saveLog(ProceedingJoinPoint joinPoint, OpLog opLog, long cost) {
         OperationLog entity = new OperationLog();
         LoginUser user = UserContext.get();

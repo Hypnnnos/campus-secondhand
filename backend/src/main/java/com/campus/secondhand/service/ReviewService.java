@@ -22,6 +22,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
+/**
+ * 【文件职责】评价业务：三方评价、好评率更新、重复评价校验
+ * 【所在层】业务层（Service）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @Service
 @RequiredArgsConstructor
 public class ReviewService {

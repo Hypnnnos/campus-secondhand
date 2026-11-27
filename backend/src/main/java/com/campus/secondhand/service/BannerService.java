@@ -8,6 +8,11 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * 【文件职责】轮播图业务：公开列表与后台增删改查
+ * 【所在层】业务层（Service）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @Service
 @RequiredArgsConstructor
 public class BannerService {

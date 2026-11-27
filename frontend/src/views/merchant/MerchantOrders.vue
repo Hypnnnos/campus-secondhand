@@ -1,3 +1,8 @@
+<!--
+  【文件职责】商家订单管理
+  【路由】/merchant/orders
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div>
     <div class="toolbar card">
@@ -15,6 +20,7 @@
       <el-table :data="rows" v-loading="loading">
         <el-table-column prop="orderNo" label="订单号" width="190" />
         <el-table-column prop="buyerName" label="买家" width="110" />
+        <el-table-column prop="buyerId" label="买家ID" width="90" />
         <el-table-column label="商品" min-width="220">
           <template #default="{ row }">
             <span v-if="row.items && row.items.length">
@@ -36,6 +42,7 @@
           <template #default="{ row }">
             <el-button text type="primary" @click="$router.push(`/orders/${row.id}`)">详情</el-button>
             <el-button v-if="row.status === 30" text type="danger" @click="openAudit(row)">处理退货</el-button>
+            <el-button text type="warning" @click="blacklist(row)">拉黑</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -67,9 +74,9 @@
 
 <script setup>
 import { onMounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { Refresh } from '@element-plus/icons-vue'
-import { auditReturn, getMerchantOrders } from '../../api'
+import { addMerchantBlacklist, auditReturn, getMerchantOrders } from '../../api'
 import { money, orderStatus } from '../../utils/format'
 
 const rows = ref([])
@@ -100,6 +107,13 @@ function openAudit(row) {
   auditPass.value = true
   auditRemark.value = ''
   auditVisible.value = true
+}
+
+// 商家拉黑买家：表格行里直接操作
+async function blacklist(row) {
+  await ElMessageBox.confirm(`确定拉黑买家 ${row.buyerName}（ID ${row.buyerId}）？`, '拉黑买家', { type: 'warning' })
+  await addMerchantBlacklist({ userId: row.buyerId, reason: '订单纠纷' })
+  ElMessage.success('已拉黑该买家')
 }
 
 async function submitAudit() {

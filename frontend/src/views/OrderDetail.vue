@@ -1,3 +1,8 @@
+<!--
+  【文件职责】订单详情
+  【路由】/orders/:id
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div v-loading="loading">
     <div v-if="order.id" class="card detail">
@@ -15,6 +20,7 @@
           <el-button v-if="(isBuyer || isMerchant) && order.status === 20" type="warning" plain @click="openReview">
             评价本单
           </el-button>
+          <el-button v-if="isMerchant" type="danger" plain @click="blacklistBuyer">拉黑买家</el-button>
         </div>
       </div>
 
@@ -42,6 +48,7 @@
         <div>
           <h3>交易信息</h3>
           <div class="kv"><span>买家</span><b>{{ order.buyerName }}</b></div>
+          <div class="kv"><span>买家ID</span><b>{{ order.buyerId }}</b></div>
           <div class="kv"><span>商家</span><b>{{ order.merchantName }}</b></div>
           <div class="kv"><span>交易时间</span><b>{{ order.tradeTime || '未约定' }}</b></div>
           <div class="kv"><span>交易地点</span><b>{{ order.tradePlace || '未约定' }}</b></div>
@@ -88,7 +95,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { confirmOrder, createReview, getOrder, requestReturn } from '../api'
+import { addMerchantBlacklist, confirmOrder, createReview, getOrder, requestReturn } from '../api'
 import { fallbackImage, money, orderStatus } from '../utils/format'
 import { useUserStore } from '../stores/user'
 
@@ -99,13 +106,16 @@ const loading = ref(false)
 const reviewVisible = ref(false)
 const reviewForm = reactive({ type: 'PRODUCT', rating: 5, content: '' })
 
+// 判断当前登录人在这笔订单里的身份，决定显示“确认收货/退货/评价”哪些按钮
 const isBuyer = computed(() => order.value.buyerId === userStore.user?.id)
 const isMerchant = computed(() => order.value.merchantId === userStore.user?.id)
 const isAdmin = computed(() => userStore.user?.role === 'ADMIN')
+// 只有状态20（已确认收货）且没超过 returnDeadline（24小时）才能退货
 const canReturn = computed(() => {
   if (order.value.status !== 20 || !order.value.returnDeadline) return false
   return new Date(String(order.value.returnDeadline).replace(/-/g, '/')) > new Date()
 })
+// 订单状态对应的中文标题
 const statusTitle = computed(() => ({
   10: '等待确认收货',
   20: '交易已完成',
@@ -114,6 +124,7 @@ const statusTitle = computed(() => ({
   50: '订单已取消'
 }[order.value.status] || ''))
 
+// 查订单详情；商家登录时，默认评价类型是 BUYER（商家评买家）
 async function load() {
   loading.value = true
   try {
@@ -124,6 +135,7 @@ async function load() {
   }
 }
 
+// 买家确认收货：二次确认后调接口，订单状态变20
 async function confirm() {
   await ElMessageBox.confirm('确认已经收到商品？确认后货款将结算给商家。', '确认收货', { type: 'warning' })
   await confirmOrder(order.value.id)
@@ -131,6 +143,7 @@ async function confirm() {
   load()
 }
 
+// 买家申请退货：弹框输入原因，调退货接口
 async function askReturn() {
   const { value } = await ElMessageBox.prompt('请输入退货原因', '申请退货', {
     inputPattern: /\S+/,
@@ -143,6 +156,18 @@ async function askReturn() {
 
 function openReview() {
   reviewVisible.value = true
+}
+
+// 提交评价：商品评价/商家服务/买家评价由 type 区分
+// 商家拉黑买家：订单详情里直接操作，不用手动抄买家ID
+async function blacklistBuyer() {
+  await ElMessageBox.confirm(
+    `确定拉黑买家 ${order.value.buyerName}（ID ${order.value.buyerId}）？`,
+    '拉黑买家',
+    { type: 'warning' }
+  )
+  await addMerchantBlacklist({ userId: order.value.buyerId, reason: '订单纠纷' })
+  ElMessage.success('已拉黑该买家')
 }
 
 async function submitReview() {

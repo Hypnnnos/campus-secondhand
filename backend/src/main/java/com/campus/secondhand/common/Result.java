@@ -2,6 +2,11 @@ package com.campus.secondhand.common;
 
 import lombok.Data;
 
+/**
+ * 【文件职责】统一返回结构 {code, message, data}
+ * 【所在层】公共组件（Common）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @Data
 public class Result<T> {
 

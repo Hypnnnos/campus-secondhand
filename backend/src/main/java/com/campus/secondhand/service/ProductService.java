@@ -32,6 +32,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 【文件职责】商品业务：搜索、详情、发布、编辑、上下架、审核、店铺
+ * 【所在层】业务层（Service）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @Service
 @RequiredArgsConstructor
 public class ProductService {
@@ -43,6 +48,10 @@ public class ProductService {
     private final MerchantLevelMapper merchantLevelMapper;
     private final ReviewMapper reviewMapper;
 
+    /**
+     * 公开商品分页：调用 XML 动态 SQL 查商品，再给每条商品补上图片列表。
+     * 排序、关键词、分类、价格区间都在 XML 里拼。
+     */
     public IPage<Product> page(ProductQuery query) {
         IPage<Product> result = productMapper.selectProductPage(
                 new Page<>(query.getPage(), query.getSize()), query);
@@ -50,6 +59,7 @@ public class ProductService {
         return result;
     }
 
+    /** 商品详情：查商品 + 多图 + 店铺名/等级。 */
     public Product detail(Long id) {
         Product product = productMapper.selectProductDetail(id);
         if (product == null) {
@@ -59,6 +69,7 @@ public class ProductService {
         return product;
     }
 
+    /** 查商品多图，按 sort 排序，返回 URL 列表。 */
     public List<String> images(Long productId) {
         List<ProductImage> list = productImageMapper.selectList(new LambdaQueryWrapper<ProductImage>()
                 .eq(ProductImage::getProductId, productId)
@@ -66,6 +77,10 @@ public class ProductService {
         return list.stream().map(ProductImage::getUrl).toList();
     }
 
+    /**
+     * 商家发布商品：先校验商家资格，再插 product（状态0待审核），最后保存多图。
+     * 如果没传封面，就用第一张图当封面。
+     */
     @Transactional
     public Long save(ProductDTO dto) {
         User merchant = requireMerchant();
@@ -84,6 +99,10 @@ public class ProductService {
         return product.getId();
     }
 
+    /**
+     * 商家编辑商品：只能改自己的；修改后状态回到0，需要管理员重新审核。
+     * 图片先删后插，保证和前端传的列表一致。
+     */
     @Transactional
     public void update(ProductDTO dto) {
         if (dto.getId() == null) {
@@ -108,6 +127,7 @@ public class ProductService {
         saveImages(product.getId(), dto.getImages());
     }
 
+    /** 保存商品多图：url 为空跳过，sort 按数组顺序。 */
     private void saveImages(Long productId, List<String> urls) {
         if (urls == null) {
             return;
@@ -125,6 +145,10 @@ public class ProductService {
         }
     }
 
+    /**
+     * 发布商品前的商家校验：必须是商家、已审核、店铺未关闭、未被限时封禁。
+     * 任何一条不满足都抛业务异常。
+     */
     private User requireMerchant() {
         User merchant = userMapper.selectById(UserContext.userId());
         if (merchant == null || !"MERCHANT".equals(merchant.getRole())) {
@@ -142,6 +166,7 @@ public class ProductService {
         return merchant;
     }
 
+    /** 商家自己的商品分页：强制把 merchantId 设成当前登录用户，防止看别人的商品。 */
     public IPage<Product> merchantPage(ProductQuery query) {
         query.setMerchantId(UserContext.userId());
         IPage<Product> result = productMapper.selectProductPage(
@@ -150,10 +175,12 @@ public class ProductService {
         return result;
     }
 
+    /** 下架：状态改为4。 */
     public void offShelf(Long id) {
         changeStatus(id, 4);
     }
 
+    /** 重新上架：只有状态4才能操作，改回1在售。 */
     public void onShelf(Long id) {
         Product product = productMapper.selectById(id);
         if (product == null) {
@@ -169,6 +196,7 @@ public class ProductService {
         productMapper.updateById(product);
     }
 
+    /** 改商品状态的公共方法：先校验商品存在且属于当前商家。 */
     private void changeStatus(Long id, int status) {
         Product product = productMapper.selectById(id);
         if (product == null) {
@@ -181,6 +209,7 @@ public class ProductService {
         productMapper.updateById(product);
     }
 
+    /** 删除商品：商家只能删自己的，管理员可以删任意；实际是逻辑删除。 */
     public void delete(Long id) {
         Product product = productMapper.selectById(id);
         if (product == null) {
@@ -192,6 +221,7 @@ public class ProductService {
         productMapper.deleteById(id);
     }
 
+    /** 管理员审核商品：通过→1在售，驳回→5并记录原因。 */
     public void audit(Long id, boolean pass, String remark) {
         Product product = productMapper.selectById(id);
         if (product == null) {
@@ -202,6 +232,7 @@ public class ProductService {
         productMapper.updateById(product);
     }
 
+    /** 店铺主页：商家信息 + 在售商品 + 服务评价。 */
     public Map<String, Object> shop(Long merchantId) {
         User merchant = userMapper.selectById(merchantId);
         if (merchant == null || !"MERCHANT".equals(merchant.getRole())) {
@@ -219,21 +250,25 @@ public class ProductService {
         return result;
     }
 
+    /** 公开分类列表，按 sort 排序，只返回启用的。 */
     public List<Category> categories() {
         return categoryMapper.selectList(new LambdaQueryWrapper<Category>()
                 .eq(Category::getStatus, 1)
                 .orderByAsc(Category::getSort));
     }
 
+    /** 商品评价列表。 */
     public List<Review> productReviews(Long productId) {
         return reviewMapper.selectByProduct(productId);
     }
 
+    /** 商家等级与费率列表，前端下拉框用。 */
     public List<MerchantLevel> levels() {
         return merchantLevelMapper.selectList(new LambdaQueryWrapper<MerchantLevel>()
                 .orderByAsc(MerchantLevel::getLevel));
     }
 
+    /** 根据商品评价重新计算好评率：平均星级 × 20。 */
     public void refreshGoodRate(Long productId) {
         List<Review> reviews = reviewMapper.selectList(new LambdaQueryWrapper<Review>()
                 .eq(Review::getProductId, productId)

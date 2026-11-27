@@ -24,6 +24,11 @@ import cn.hutool.crypto.digest.BCrypt;
 
 import java.time.LocalDateTime;
 
+/**
+ * 【文件职责】用户业务：资料、密码、审核、等级、充值、封禁、关店
+ * 【所在层】业务层（Service）
+ * 【学习提示】重点看类上的注解、构造器注入，以及方法内部的 // 注释。
+ */
 @Service
 @RequiredArgsConstructor
 public class UserService {

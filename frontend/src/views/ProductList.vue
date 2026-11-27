@@ -1,3 +1,8 @@
+<!--
+  【文件职责】商品列表/搜索
+  【路由】/products
+  【学习提示】重点看 <script setup> 里的 ref/reactive、接口调用和事件函数。
+-->
 <template>
   <div>
     <div class="filter card">
@@ -55,6 +60,7 @@ const categories = ref([])
 const total = ref(0)
 const loading = ref(false)
 
+// 搜索条件：关键词、分类、价格区间、排序、分页
 const query = reactive({
   keyword: '',
   categoryId: null,
@@ -65,6 +71,7 @@ const query = reactive({
   size: 12
 })
 
+// 调后端商品搜索接口，结果放进 products，total 用于分页
 async function load(page = query.page) {
   query.page = page
   loading.value = true
@@ -94,6 +101,7 @@ function reset() {
   load(1)
 }
 
+// 从地址栏参数同步搜索条件，比如首页点分类跳过来
 function applyRoute() {
   query.keyword = route.query.keyword || ''
   query.categoryId = route.query.categoryId ? Number(route.query.categoryId) : null
